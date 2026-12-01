@@ -24,6 +24,6 @@ zizmor = "1.33.1"
 "aqua:tailscale/tailscale" = "1.104.7"
 # uv powers the pipx backend
 uv = "0.13.10"
-"pipx:ansible-core" = "2.22.0"
+"pipx:ansible-core" = "2.22.1"
 # Spacelift's ansible workflow drives playbooks through ansible-runner
 "pipx:ansible-runner" = "2.4.3"
