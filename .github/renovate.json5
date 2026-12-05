@@ -13,8 +13,6 @@
   // Renovate itself inside the window.
   "automerge": true,
   "platformAutomerge": true,
-  // Off by default in Renovate; tracks `rev:` pins in .pre-commit-config.yaml.
-  "pre-commit": { "enabled": true },
   "customManagers": [
     {
       // Tracks any pin that carries a

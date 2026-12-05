@@ -47,7 +47,7 @@ omni/               Self-hosted Omni: compose file, env template, infra provider
 kubernetes/
   bootstrap/        One-time ArgoCD install + the ApplicationSet
   apps/             <category>/<app>/: config.yaml (Application) + kustomization.yaml (content)
-.github/workflows/  CI: prek hooks, image scan, tofu fmt/validate, appset schema + kubeconform;
+.github/workflows/  CI: hk checks, image scan, tofu fmt/validate, appset schema + kubeconform;
                     weekly Trivy scan; Spacelift runner image build
 docs/BOOTSTRAP.md   Bring-up guide, zero to cluster
 docs/SITE.md        Every site-specific value: what a fork must change
@@ -66,8 +66,8 @@ docs/SITE.md        Every site-specific value: what a fork must change
 ## So you want to run this
 
 1. **Tools**: `mise install` gets everything pinned in [mise.toml](mise.toml);
-   `prek install` enables the git hooks
-   ([.pre-commit-config.yaml](.pre-commit-config.yaml): trufflehog, tofu fmt,
+   `hk install --mise` enables the git hooks
+   ([hk.pkl](hk.pkl): trufflehog, tofu fmt,
    kubeconform). CI installs from the same file, and Renovate keeps every pin
    fresh (add a `# renovate:` comment above a new pin to track it).
 2. **One secret**: create a 1Password service account scoped to a dedicated
