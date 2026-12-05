@@ -85,11 +85,14 @@ locals {
   tailscale = "tailscale --socket=/tmp/tailscaled.sock"
   # Passes when a daemon of an earlier phase is connected: init and plan
   # run in the same container. The hooks then start no daemon and do no
-  # login. A second login fails there with tailscale 1.106: the proxy of
-  # the connected daemon gives a 500 for api.tailscale.com.
+  # login.
   tailscale_connected = "${local.tailscale} status >/dev/null 2>&1"
   tailscale_up = [
-    "(${local.tailscale_connected} || tailscaled --tun=userspace-networking --socks5-server=localhost:1055 --outbound-http-proxy-listen=localhost:1056 --state=/tmp/tailscaled.state --socket=/tmp/tailscaled.sock >/tmp/tailscaled.log 2>&1 &)",
+    # The daemon must not get the proxy variables of the context: they
+    # point at the daemon. With them, a connected tailscale 1.106 sends
+    # its own connections (DERP, logs, each proxied request) through its
+    # own proxies in a loop, and the proxies answer 500.
+    "(${local.tailscale_connected} || env -u ALL_PROXY -u HTTPS_PROXY tailscaled --tun=userspace-networking --socks5-server=localhost:1055 --outbound-http-proxy-listen=localhost:1056 --state=/tmp/tailscaled.state --socket=/tmp/tailscaled.sock >/tmp/tailscaled.log 2>&1 &)",
     # Wait for the daemon socket; a fixed sleep flakes on slow workers.
     # On timeout, print the daemon log, then fail with exit code 124.
     "(timeout 15 sh -c 'until [ -S /tmp/tailscaled.sock ]; do sleep 0.2; done' || { cat /tmp/tailscaled.log; exit 124; })",
