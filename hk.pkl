@@ -1,0 +1,72 @@
+// Git hooks for the homelab, run by hk (https://hk.jdx.dev).
+//
+// CI runs the same checks on all files (.github/workflows/ci.yaml).
+//
+//   Enable once per clone:  hk install --mise
+//   Check every file:       hk check --all
+//   Apply the fixers:       hk fix
+//
+// The tools come from mise.toml.
+//
+// pre-commit: a fixer that changes a file stops the commit, and nothing is
+// staged for you. Look at the change, stage it, and commit again.
+
+// The hk: modules come from the installed hk, so mise.toml has the only pin.
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+
+// Report every failing step, not only the first one.
+fail_fast = false
+
+steps {
+  ["end-of-file-fixer"] = Builtins.newlines
+  ["trailing-whitespace"] = Builtins.trailing_whitespace
+  ["check-merge-conflict"] = Builtins.check_merge_conflict
+  ["check-added-large-files"] = Builtins.check_added_large_files
+  // No type filter: hk 2.15.0 does not give the type "text" to a file that
+  // starts with a private key header, so the builtin does not get that file.
+  ["detect-private-key"] = (Builtins.detect_private_key) { types = null }
+
+  // Finds duplicate mapping keys. Each YAML parser downstream keeps only
+  // one of them and gives no error (this once dropped the privileged PSA
+  // label of the tailscale namespace). It also fails on a YAML syntax error.
+  ["yamllint"] {
+    glob = Regex(#"\.ya?ml$"#)
+    check = #"yamllint -d "{rules: {key-duplicates: enable}}" {{files}}"#
+  }
+
+  // Static analysis of GitHub Actions (injection, credential persistence,
+  // unpinned actions). Offline: the audits are static and need no token.
+  ["zizmor"] {
+    glob = Regex(#"^\.github/(workflows|actions)/.*\.ya?ml$"#)
+    check = "zizmor --offline {{files}}"
+  }
+
+  // Public repo: stop a committed secret before it gets to GitHub. A commit
+  // scans the staged files, and `hk check --all` (CI) scans the full tree.
+  // Only a verified secret fails; detect-private-key finds the keys that
+  // trufflehog cannot verify.
+  ["trufflehog"] {
+    allow_binary = true
+    check = "trufflehog filesystem --no-update --log-level=-1 --results=verified --fail {{files}}"
+  }
+
+  ["tofu-fmt"] = Builtins.tofu
+
+  // Raw manifests only: config.yaml, kustomization.yaml and values*.yaml
+  // are inputs, not manifests. CI validates the full rendered apps.
+  ["kubeconform"] {
+    glob = Regex(#"^kubernetes/(apps/.*|bootstrap/argocd/(namespace|appset))\.yaml$"#)
+    exclude = Regex(#"/(config|kustomization|values[^/]*)\.yaml$"#)
+    check = "kubeconform -strict -ignore-missing-schemas {{files}}"
+  }
+}
+
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+    stage = false
+    fail_on_fix = true
+  }
+}
