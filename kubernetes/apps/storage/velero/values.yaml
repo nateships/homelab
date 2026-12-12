@@ -7,7 +7,7 @@ initContainers:
     # main build: every release through v1.14.2 sends an empty
     # x-amz-tagging header that R2 rejects (fixed on main 2026-05-21,
     # unreleased). Swap back to a release pin once one contains it.
-    image: velero/velero-plugin-for-aws:main@sha256:c80a64273d4856f6b11494626392ffd7258e280d0e15d76d51fd1082a424b4fa
+    image: velero/velero-plugin-for-aws:main@sha256:0de2a938c77fd2e74e3cfe35a2de2d476970c56a6828bf7958e6c06a7bf9e705
     volumeMounts:
       - mountPath: /target
         name: plugins
