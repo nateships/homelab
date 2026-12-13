@@ -51,6 +51,15 @@ spec:
             k8s:io.cilium.k8s.namespace.labels.homelab/tier: edge
         - matchLabels:
             k8s:io.cilium.k8s.namespace.labels.kubernetes.io/metadata.name: monitoring
+    # maintainerr reaches seerr on its API port only. It reads the
+    # requests and resets them after a delete.
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.cilium.k8s.namespace.labels.kubernetes.io/metadata.name: maintainerr
+      toPorts:
+        - ports:
+            - port: "5055"
+              protocol: TCP
 ---
 apiVersion: cilium.io/v2
 kind: CiliumClusterwideNetworkPolicy
