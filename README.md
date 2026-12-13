@@ -60,7 +60,7 @@ docs/SITE.md        Every site-specific value: what a fork must change
 | infra | argocd, external-secrets, intel-gpu-plugin, metrics-server, monitoring, pve-exporter, reloader |
 | network | cilium, cloudflare-tunnel, tailscale-operator |
 | storage | proxmox-csi, velero |
-| media | nzbfast, plex, profilarr, prowlarr, radarr, seerr, sonarr, tautulli |
+| media | maintainerr, nzbfast, plex, profilarr, prowlarr, radarr, seerr, sonarr, tautulli |
 | utility | birdnet-go, ladder |
 
 ## So you want to run this

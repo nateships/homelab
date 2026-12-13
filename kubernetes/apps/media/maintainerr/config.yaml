@@ -1,0 +1,8 @@
+# Library cleanup: rules select stale media, and the arrs delete it
+# after a grace period.
+# Reachable at https://maintainerr.<tailnet>.ts.net.
+name: maintainerr
+namespace: maintainerr
+url: https://maintainerr.tail34eda.ts.net # site-specific: tailnet name
+namespaceLabels:
+  homelab/tier: media

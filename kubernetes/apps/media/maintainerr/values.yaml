@@ -1,0 +1,76 @@
+controllers:
+  maintainerr:
+    containers:
+      app:
+        image:
+          repository: ghcr.io/maintainerr/maintainerr
+          # renovate: datasource=docker depName=ghcr.io/maintainerr/maintainerr
+          tag: 3.34.0@sha256:89dc965ed21a531b30580219ba3b9903bcc201427f8abf2efc5ff2b2ffec4e2f
+        env:
+          TZ: America/New_York
+          # The app sends a weekly usage ping by default.
+          TELEMETRY: "off"
+        probes:
+          liveness:
+            enabled: true
+            type: HTTP
+            path: /api/health/live
+          # This endpoint returns 503 while the database does not answer.
+          readiness:
+            enabled: true
+            type: HTTP
+            path: /api/health/ready
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+defaultPodOptions:
+  annotations:
+    # Scratch (and shared-library) volumes stay out of velero's file
+    # backups.
+    backup.velero.io/backup-volumes-excludes: tmp
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1024
+    runAsGroup: 100
+    fsGroup: 100
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+service:
+  app:
+    controller: maintainerr
+    ports:
+      http:
+        port: 6246
+ingress:
+  app:
+    className: tailscale
+    annotations:
+      # Served as a Tailscale Service by the shared ProxyGroup.
+      tailscale.com/proxy-group: ingress
+      # Advertise before the cert exists: HTTPS-only services deadlock
+      # on first deploy (no advertise without cert, no cert without
+      # advertise). The tailnet transport is encrypted regardless.
+      tailscale.com/http-endpoint: enabled
+    # The tailscale controller ignores host-bearing rules; the tailnet
+    # name comes from tls.hosts and the backend is the default.
+    defaultBackend:
+      service:
+        name: maintainerr
+        port:
+          number: 6246
+    tls:
+      - hosts: [maintainerr]
+persistence:
+  # The app has no login and keeps the service credentials in SQLite
+  # on this volume. The tailnet ingress is the only way in.
+  config:
+    accessMode: ReadWriteOnce
+    size: 2Gi
+    globalMounts:
+      - path: /opt/data
+  # readOnlyRootFilesystem needs a writable /tmp.
+  tmp:
+    type: emptyDir
