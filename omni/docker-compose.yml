@@ -68,7 +68,7 @@ services:
 
   omni-infra-provider:
     container_name: omni-infra-provider
-    image: ghcr.io/siderolabs/omni-infra-provider-proxmox:latest@sha256:d23d9cf56139fffc40b363a332a7b534f23ba8fb58620a50c74d17603cd580ab
+    image: ghcr.io/siderolabs/omni-infra-provider-proxmox:latest@sha256:a1eed9043cc13872ce7e625f6cf679546edb1618e6aae0b0b084d812270a5ffc
     volumes:
       - ./provider-config.yaml:/config.yaml:ro
     network_mode: "host"
