@@ -1,0 +1,9 @@
+# Virtual UniFi AI Key for Protect: event descriptions and plain-English
+# search. Protect connects to the LoadBalancer VIP; the status dashboard
+# is at https://keystone.<tailnet>.ts.net. First adoption is a manual
+# step (see values.yaml).
+name: keystone
+namespace: keystone
+url: https://keystone.tail34eda.ts.net # site-specific: tailnet name
+namespaceLabels:
+  homelab/tier: utility

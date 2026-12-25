@@ -1,0 +1,21 @@
+# The utility tier admits only the edge proxies and metric scrapes. This
+# adds the Protect console, on the two ports it uses, and no other LAN
+# host. It matches the console's own address because DSR keeps the
+# client IP on VIP traffic.
+# site-specific: the Protect console address (docs/SITE.md)
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: protect-console
+  namespace: keystone
+spec:
+  endpointSelector: {}
+  ingress:
+    - fromCIDR:
+        - 10.16.12.93/32
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+            - port: "5432"
+              protocol: TCP

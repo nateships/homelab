@@ -61,7 +61,7 @@ docs/SITE.md        Every site-specific value: what a fork must change
 | network | cilium, cloudflare-tunnel, tailscale-operator |
 | storage | proxmox-csi, velero |
 | media | maintainerr, nzbfast, plex, profilarr, prowlarr, radarr, seerr, sonarr, tautulli |
-| utility | birdnet-go, ladder |
+| utility | birdnet-go, keystone, ladder |
 
 ## So you want to run this
 

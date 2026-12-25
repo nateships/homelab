@@ -28,6 +28,8 @@ grep -rn "site-specific:" --include="*.yaml" --include="*.tf" --include="*.hujso
 | `10.16.10.55` | `kubernetes/apps/infra/monitoring/values.yaml` (`extraConfig`) | PVE host LAN address (pve-exporter scrape target) |
 | `10.16.101.224/27` | `kubernetes/apps/network/cilium/lb-ipam.yaml` | Service VIP pool on the node VLAN, above the DHCP scope |
 | `10.16.101.225` | `kubernetes/apps/media/plex/values.yaml` | Pinned plex VIP from the pool (LB annotation) |
+| `10.16.101.226` | `kubernetes/apps/utility/keystone/values.yaml` | Pinned keystone VIP from the pool (LB annotation and advertised IP) |
+| `10.16.12.93` | `kubernetes/apps/utility/keystone/values.yaml`, `netpol.yaml` | UniFi Protect console address |
 | R2 endpoint | `kubernetes/apps/storage/velero/values.yaml` (`s3Url`) | Account-scoped R2 S3 endpoint for velero backups |
 | `network_bridge: vmbr0`, `vlan: 101` | `infra/stacks/cluster/machine-classes.tf` | PVE bridge and VLAN id the cluster VMs attach to |
 | `storage_selector: name == "zpool"` | `infra/stacks/cluster/machine-classes.tf` | CEL selector naming the PVE datastore for VM disks |
