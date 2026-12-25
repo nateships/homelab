@@ -13,6 +13,13 @@
   // Renovate itself inside the window.
   "automerge": true,
   "platformAutomerge": true,
+  "customDatasources": {
+    // Newest version that Tailscale publishes as Linux tarballs.
+    "tailscale-tarballs": {
+      "defaultRegistryUrlTemplate": "https://pkgs.tailscale.com/stable/?mode=json",
+      "transformTemplates": ["{\"releases\": [{\"version\": TarballsVersion}]}"]
+    }
+  },
   "customManagers": [
     {
       // Tracks any pin that carries a
@@ -77,6 +84,14 @@
       "matchDepNames": ["1password/op"],
       "groupName": "op-cli",
       "pinDigests": false
+    },
+    {
+      // Tailscale tags every release on GitHub, also those with no Linux
+      // tarball (e.g. Android-only fixes) or none yet. mise installs the
+      // tarball, so a bump to such a tag gives a 404 in every CI job.
+      "description": "Tailscale: offer only versions that have a Linux tarball",
+      "matchDepNames": ["aqua:tailscale/tailscale"],
+      "overrideDatasource": "custom.tailscale-tarballs"
     },
     {
       "description": "Major updates: manual review, never automerge",
