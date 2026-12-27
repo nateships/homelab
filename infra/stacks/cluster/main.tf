@@ -34,10 +34,6 @@ resource "omni_cluster" "homelab" {
   # returns unused blocks of the thin VM disks to the PVE zpool.
   talos_config_contract = "v1.15"
 
-  # Omni does a dry run of the new configs and applies nothing. Remove
-  # this line to apply them.
-  locked = true
-
   # etcd is ~50 MB per snapshot; four a day is plenty for a homelab
   # whose state is otherwise in git.
   backup_interval = "6h"
