@@ -34,10 +34,9 @@ jobs:
   image-scan:
     name: image-scan
     # Gate image bumps (incl. renovate automerges) before they reach the
-    # cluster: scan the images of the apps this PR changes, fail on a
-    # fixable CRITICAL. Only on PRs; on main the merge already
-    # happened. Scoped to changed apps so an untouched app's new CVE
-    # never fails an unrelated PR.
+    # cluster: fail when an image that this PR adds or updates brings a
+    # fixable CRITICAL that the version in use does not have. Findings
+    # already in the cluster never fail a PR; trivy-weekly reports them.
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
@@ -46,33 +45,16 @@ jobs:
           fetch-depth: 0 # need the base ref to diff
           persist-credentials: false
       - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5
-      - name: images from changed apps
-        id: imgs
+      - name: cache trivy db
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.cache/trivy
+          key: trivy-db-${{ github.run_id }}
+          restore-keys: trivy-db-
+      - name: scan (fail on added fixable CRITICAL)
         env:
           BASE_REF: ${{ github.base_ref }}
-        run: |
-          apps=$(git diff --name-only "origin/${BASE_REF}...HEAD" \
-            | grep '^kubernetes/apps/' | cut -d/ -f1-4 | sort -u || true)
-          {
-            echo "list<<EOF"
-            for app in $apps; do
-              [ -f "$app/kustomization.yaml" ] || continue
-              kubectl kustomize --enable-helm "$app" 2>/dev/null \
-                | grep -oE '^[[:space:]]+image:[[:space:]]*"?[^"[:space:]]+' \
-                | sed -E 's/.*image:[[:space:]]*"?//'
-            done | sort -u
-            echo EOF
-          } >> "$GITHUB_OUTPUT"
-      - name: scan (fail on fixable CRITICAL)
-        if: steps.imgs.outputs.list != ''
-        uses: $/.github/actions/trivy-scan
-        with:
-          images: ${{ steps.imgs.outputs.list }}
-          # CRITICAL only, matching the weekly sweep. The gate scans a
-          # changed app's whole image and cannot tell a new HIGH from one
-          # already in the base image, so a HIGH gate false-blocks bumps.
-          severity: CRITICAL
-          soft-fail: "false"
+        run: scripts/scan-image-changes.py "origin/${BASE_REF}"
 
   opentofu:
     name: opentofu
