@@ -22,14 +22,16 @@ jobs:
         with:
           persist-credentials: false
       - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5
-      # Every hk step, enforced so --no-verify cannot skip them.
+      # The hk steps, enforced so --no-verify cannot skip them.
       # trufflehog runs too: --all makes it a whole-tree scan.
-      # Deep render/validate lives in the jobs below.
+      # Not kubeconform: the kubernetes job validates the same manifests
+      # rendered, and a second round of schema downloads from GitHub only
+      # adds a second chance to fail when GitHub refuses them.
       # HK_FILE: only the shared config, never a local hk.local.pkl.
       - name: hk
         env:
           HK_FILE: hk.pkl
-        run: hk check --all
+        run: hk check --all --skip-step kubeconform
 
   image-scan:
     name: image-scan
@@ -92,11 +94,14 @@ jobs:
           # upstream schemas; skip unknown kinds. pipefail makes a
           # kustomize failure fail the step (kubeconform accepts empty
           # input and exits 0).
+          # The cache downloads each schema once, not once per app.
           set -o pipefail
+          mkdir -p "$RUNNER_TEMP/schemas"
           for d in kubernetes/apps/*/*/; do
             echo "--- $d"
             kubectl kustomize --enable-helm "$d" \
-              | kubeconform -strict -ignore-missing-schemas -summary
+              | kubeconform -strict -ignore-missing-schemas -summary \
+                -cache "$RUNNER_TEMP/schemas"
           done
       - name: kubeconform bootstrap manifests
         run: |
