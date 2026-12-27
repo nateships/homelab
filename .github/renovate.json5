@@ -146,14 +146,15 @@
       "groupName": "talos"
     },
     {
-      // Ceiling tracks the pinned talos version's support matrix
-      // (Omni rejects incompatible combos). Raise it when talos moves
-      // to a minor that supports the next kubernetes minor. The range
-      // skips 1.38.0: the first patch release is the upgrade target.
-      "description": "Kubernetes + kubectl, capped at what talos 1.15 supports",
+      // Talos 1.15 supports 1.38, but Cilium 1.20 is tested only up to
+      // 1.36. Raise the ceiling when the pinned Cilium version lists the
+      // next kubernetes minor as tested, and the pinned talos version
+      // supports it (Omni rejects incompatible combos).
+      // https://docs.cilium.io/en/stable/network/kubernetes/compatibility/
+      "description": "Kubernetes + kubectl, held at 1.37 until Cilium supports 1.38",
       "matchDepNames": ["kubernetes/kubernetes", "kubectl"],
       "groupName": "kubernetes",
-      "allowedVersions": "<1.38.0 || >=1.38.1 <1.39.0"
+      "allowedVersions": "<1.38.0"
     },
     {
       "description": "Cilium: ArgoCD app + the helm_template pin in infra/stacks/cluster move together.",
