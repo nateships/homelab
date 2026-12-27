@@ -1,6 +1,6 @@
-# Scan a list of container images with Trivy. Reused by the PR gate
-# (changed apps, table output, fails on findings) and the weekly sweep
-# (all apps, SARIF output for Code Scanning, report only). Trivy comes
+# Scan a list of container images with Trivy. Used by the weekly sweep
+# (all apps, SARIF output for Code Scanning, report only); the PR gate
+# has its own script, scripts/scan-image-changes.py. Trivy comes
 # from mise, so the caller must run mise-action first. Accepted-but-
 # unfixable CVEs live in .trivyignore.
 name: trivy-scan

@@ -1,6 +1,6 @@
 # Weekly sweep of every app image, catching CVEs disclosed against
-# images already deployed (which the PR gate, scanning only changed
-# apps, cannot see). Each app uploads its findings under its own
+# images already deployed (which the PR gate, scanning only the images
+# a PR changes, cannot see). Each app uploads its findings under its own
 # category (trivy-weekly/<app>), so the Security tab names the owning
 # app natively. Report only: it surfaces, it does not block.
 name: trivy-weekly
@@ -64,9 +64,7 @@ jobs:
         run: |
           {
             echo "list<<EOF"
-            kubectl kustomize --enable-helm "kubernetes/apps/$APP" 2>/dev/null \
-              | grep -oE '^[[:space:]]+image:[[:space:]]*"?[^"[:space:]]+' \
-              | sed -E 's/.*image:[[:space:]]*"?//' | sort -u
+            scripts/app-images.sh "kubernetes/apps/$APP"
             echo EOF
           } >> "$GITHUB_OUTPUT"
       - name: scan to SARIF (report only)
