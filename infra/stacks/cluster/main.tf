@@ -28,6 +28,16 @@ resource "omni_cluster" "homelab" {
   kubernetes_version = local.kubernetes_version
   talos_version      = local.talos_version
 
+  # Format and defaults of the generated machine configs. A Talos upgrade
+  # does not change it. The config patches below must use the same format.
+  # Contract 1.14 and later include the weekly filesystem trim, which
+  # returns unused blocks of the thin VM disks to the PVE zpool.
+  talos_config_contract = "v1.15"
+
+  # Omni does a dry run of the new configs and applies nothing. Remove
+  # this line to apply them.
+  locked = true
+
   # etcd is ~50 MB per snapshot; four a day is plenty for a homelab
   # whose state is otherwise in git.
   backup_interval = "6h"
@@ -79,18 +89,38 @@ resource "omni_machine_set" "workers" {
   }
 }
 
-# Cilium comes via ArgoCD; disable the default CNI and kube-proxy.
+# Cilium comes via ArgoCD; disable the default CNI and kube-proxy. Talos
+# accepts these documents only on control plane machines.
 resource "omni_config_patch" "disable_default_cni" {
   name    = "disable-default-cni"
   cluster = omni_cluster.homelab.name
 
+  selector = {
+    machine_set = omni_machine_set.control_planes.id
+  }
+
+  data = <<-EOT
+    apiVersion: v1alpha1
+    kind: KubeFlannelCNIConfig
+    $patch: delete
+    ---
+    apiVersion: v1alpha1
+    kind: KubeProxyConfig
+    enabled: false
+  EOT
+}
+
+# Contract 1.14 and later turn on workload isolation, which moves all pods
+# into a separate PID and mount namespace at the next reboot. Keep it off
+# until it is tested with the GPU and host-PID workloads.
+resource "omni_config_patch" "workload_isolation" {
+  name    = "workload-isolation"
+  cluster = omni_cluster.homelab.name
+
   data = yamlencode({
-    cluster = {
-      network = {
-        cni = { name = "none" }
-      }
-      proxy = { disabled = true }
-    }
+    apiVersion        = "v1alpha1"
+    kind              = "SecurityProfileConfig"
+    workloadIsolation = false
   })
 }
 
@@ -107,13 +137,13 @@ resource "omni_config_patch" "worker_labels" {
   # the CSI plugin requires them (region matches the plugin config,
   # zone is the PVE node name).
   data = yamlencode({
-    machine = {
-      nodeLabels = {
-        "topology.kubernetes.io/region" = "homelab"
-        "topology.kubernetes.io/zone"   = var.proxmox_node
-        # Monitoring dashboards expect a machine size on every node.
-        "node.kubernetes.io/instance-type" = "proxmox-vm"
-      }
+    apiVersion = "v1alpha1"
+    kind       = "KubeNodeConfig"
+    labels = {
+      "topology.kubernetes.io/region" = "homelab"
+      "topology.kubernetes.io/zone"   = var.proxmox_node
+      # Monitoring dashboards expect a machine size on every node.
+      "node.kubernetes.io/instance-type" = "proxmox-vm"
     }
   })
 }
@@ -127,10 +157,10 @@ resource "omni_config_patch" "control_plane_labels" {
   }
 
   data = yamlencode({
-    machine = {
-      nodeLabels = {
-        "node.kubernetes.io/instance-type" = "proxmox-vm"
-      }
+    apiVersion = "v1alpha1"
+    kind       = "KubeNodeConfig"
+    labels = {
+      "node.kubernetes.io/instance-type" = "proxmox-vm"
     }
   })
 }
@@ -192,19 +222,4 @@ resource "omni_machine_extensions" "workers" {
     # loads microcode.
     "siderolabs/xe",
   ]
-}
-
-# Weekly fstrim on every mounted filesystem (Talos 1.14). The VM disks
-# are thin zvols with discard enabled in the machine classes, so trimmed
-# blocks return to the PVE zpool.
-resource "omni_config_patch" "filesystem_trim" {
-  name    = "filesystem-trim"
-  weight  = 500
-  cluster = omni_cluster.homelab.name
-
-  data = <<-EOT
-    apiVersion: v1alpha1
-    kind: FilesystemTrimConfig
-    interval: 168h0m0s
-  EOT
 }
