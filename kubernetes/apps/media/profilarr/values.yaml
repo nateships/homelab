@@ -10,6 +10,9 @@ controllers:
           TZ: America/New_York
           # Auth is the tailnet ingress.
           AUTH: "off"
+          # TLS ends at the ingress. Without this, Profilarr expects http://
+          # and refuses each save with an origin mismatch.
+          ORIGIN: https://profilarr.tail34eda.ts.net # site-specific: tailnet name
           # The profile database is a git checkout under /config; git
           # needs a writable HOME.
           HOME: /config

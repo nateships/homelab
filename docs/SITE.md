@@ -18,6 +18,7 @@ grep -rn "site-specific:" --include="*.yaml" --include="*.tf" --include="*.hujso
 |---|---|---|
 | `argocd.tail34eda.ts.net` | `kubernetes/bootstrap/argocd/argocd-cm-oidc.yaml` (`url`) | ArgoCD UI tailnet name (tailscale ingress) |
 | `*.tail34eda.ts.net` | `kubernetes/apps/*/*/config.yaml` (`url`) | App UI tailnet hostnames; the ApplicationSet turns them into ArgoCD launch-icon links |
+| `profilarr.tail34eda.ts.net` | `kubernetes/apps/media/profilarr/values.yaml` (`ORIGIN`) | External URL that profilarr compares with the browser origin on each save |
 | `10.16.10.100:/volume1/media` | `kubernetes/apps/media/*/media-pv.yaml` | NFS export holding the media library (one PV pair per consuming app) |
 | `10.16.10.100:/volume1/birdnet` | `kubernetes/apps/utility/birdnet-go/birdnet-pv.yaml` | NFS export holding the bird clip library |
 | `birds.nate.cx` | `kubernetes/apps/utility/birdnet-go/values.yaml` (`ingress.public`) | Public hostname; the cloudflare-tunnel controller reads it to make the route and DNS |
