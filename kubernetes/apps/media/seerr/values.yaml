@@ -62,6 +62,15 @@ ingress:
     className: cloudflare-tunnel
     hosts:
       # site-specific: public hostname (docs/SITE.md)
+      - host: nateflix.nate.cx
+        paths:
+          - path: /
+            pathType: Prefix
+            service:
+              identifier: app
+              port: 5055
+      # site-specific: old hostname, until the domain ends on 2027-03-04
+      # (docs/SITE.md)
       - host: nateflix.media
         paths:
           - path: /
