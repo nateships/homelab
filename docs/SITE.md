@@ -24,7 +24,7 @@ grep -rn "site-specific:" --include="*.yaml" --include="*.tf" --include="*.hujso
 | `birds.nate.cx` | `kubernetes/apps/utility/birdnet-go/values.yaml` (`ingress.public`) | Public hostname; the cloudflare-tunnel controller reads it to make the route and DNS |
 | `nateflix.nate.cx` | `kubernetes/apps/media/seerr/values.yaml` (`ingress.public`) | Public hostname for seerr; cloudflare-tunnel controller route and DNS |
 | `nateflix.media` | `kubernetes/apps/media/seerr/values.yaml` (`ingress.public`) | Old public hostname for seerr, until the domain ends on 2027-03-04 |
-| `nateflix.media`, `nate.cx`, `birds.nate.cx`, `nateflix.nate.cx` | `infra/stacks/cloudflare/edge-protection.tf` | Zone/host names the login rate limits and bot fight mode attach to |
+| `nateflix.media`, `nate.cx`, `birds.nate.cx`, `nateflix.nate.cx` | `infra/stacks/cloudflare/edge-protection.tf` | Zone/host names the login rate limits and bot fight mode attach to, and the redirect from the old seerr hostname |
 | `argocd-webhook.nate.cx` | `kubernetes/bootstrap/argocd/webhook-ingress.yaml` | Public GitHub webhook host for argocd-server; cloudflare-tunnel route and DNS |
 | `argocd-appset-webhook.nate.cx` | `kubernetes/bootstrap/argocd/webhook-ingress.yaml` | Public GitHub webhook host for the applicationset controller |
 | `10.16.10.55` | `kubernetes/apps/infra/monitoring/values.yaml` (`extraConfig`) | PVE host LAN address (pve-exporter scrape target) |
