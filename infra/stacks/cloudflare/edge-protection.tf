@@ -8,16 +8,21 @@
 locals {
   # site-specific: public zone names and hostname (docs/SITE.md)
   ratelimits = {
-    # The whole zone is seerr; throttle its auth endpoints.
+    # The old seerr zone; throttle the seerr auth endpoints.
     "nateflix.media" = {
       description = "throttle seerr login attempts per source IP"
       expression  = "(starts_with(http.request.uri.path, \"/api/v1/auth/\") and http.request.method eq \"POST\")"
     }
-    # birdnet shares its zone with the webhook hosts, so scope by host.
-    # All POSTs, not just auth paths: the public app is read-only GETs.
+    # birdnet and seerr share this zone with the webhook hosts, so scope
+    # by host. The two apps share the one rule that the plan allows.
+    # birdnet: all POSTs, because the public app is read-only GETs.
+    # seerr: only the auth endpoints, because normal use sends POSTs.
     "nate.cx" = {
-      description = "throttle POSTs to birdnet per source IP"
-      expression  = "(http.host eq \"birds.nate.cx\" and http.request.method eq \"POST\")"
+      description = "throttle birdnet POSTs and seerr logins per source IP"
+      expression = join(" or ", [
+        "(http.host eq \"birds.nate.cx\" and http.request.method eq \"POST\")",
+        "(http.host eq \"nateflix.nate.cx\" and starts_with(http.request.uri.path, \"/api/v1/auth/\") and http.request.method eq \"POST\")",
+      ])
     }
   }
 }
