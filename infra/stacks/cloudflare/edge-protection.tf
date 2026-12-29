@@ -54,3 +54,29 @@ resource "cloudflare_ruleset" "ratelimit" {
     }
   }]
 }
+
+# The old seerr hostname sends visitors to the new one until its domain
+# ends on 2027-03-04. The redirect needs the DNS record of the old
+# hostname, so the seerr ingress must keep that host.
+resource "cloudflare_ruleset" "seerr_redirect" {
+  zone_id = local.all_zone_ids["nateflix.media"]
+  name    = "redirects"
+  kind    = "zone"
+  phase   = "http_request_dynamic_redirect"
+  rules = [{
+    description = "redirect seerr to its new hostname"
+    expression  = "(http.host eq \"nateflix.media\")"
+    action      = "redirect"
+    enabled     = true
+    action_parameters = {
+      from_value = {
+        # site-specific: public hostname (docs/SITE.md)
+        target_url = {
+          expression = "concat(\"https://nateflix.nate.cx\", http.request.uri.path)"
+        }
+        status_code           = 301
+        preserve_query_string = true
+      }
+    }
+  }]
+}
